@@ -1,0 +1,87 @@
+APLIKASI PROFIL UPA ONLINE — VERSI AWAL
+=====================================
+
+Isi paket:
+- index.html, style.css, app.js
+- firebase-config.js (konfigurasi proyek Firebase)
+- firestore.rules (aturan isolasi data)
+- modul: Profile UPA, Anggota, Rekrutmen, Program 2027,
+  Binaan Muayyid, Proyeksi Taqwim, Binaan Muhib
+- ekspor Excel dan PDF
+
+PENTING:
+Aplikasi ini belum online sebelum dipasang pada Firebase Hosting dan dikonfigurasi
+dengan proyek Firebase milik Anda. Saya tidak membuat akun/proyek Firebase tanpa
+akses dan persetujuan Anda.
+
+A. BUAT PROYEK FIREBASE BARU
+1. Buka https://console.firebase.google.com/
+2. Klik Add project. Gunakan nama misalnya "ProfilUPAOnline".
+   Ini proyek BARU, tidak digabung dengan proyek UPA/aplikasi lain.
+3. Setelah proyek dibuat, klik ikon Web (</>) lalu daftarkan aplikasi web.
+4. Salin konfigurasi Firebase yang tampil.
+5. Buka firebase-config.js dan ganti seluruh nilai ISI_... dengan konfigurasi Anda.
+   Jangan mengirim password akun Google/Firebase kepada siapa pun.
+
+B. AKTIFKAN LOGIN DAN DATABASE
+1. Firebase Console > Authentication > Get started > Email/Password > Enable.
+2. Firestore Database > Create database.
+3. Pilih production mode.
+4. Buka tab Rules, salin isi firestore.rules, lalu Publish.
+
+C. BUAT AKUN ADMIN PUSAT
+1. Authentication > Users > Add user. Buat email dan password admin pusat.
+2. Salin UID pengguna.
+3. Firestore > Start collection: users
+4. Document ID harus sama dengan UID tadi.
+5. Isi field berikut:
+   name (string): Admin Pusat
+   role (string): pusat
+   active (boolean): true
+   upas (array): contoh:
+     - map: id (string) "UPA001", name (string) "UPA Madya Kota Medan"
+     - map: id (string) "UPA002", name (string) "Nama UPA Kedua"
+6. Simpan. Admin pusat dapat memilih UPA pada menu pilihan UPA.
+
+D. BUAT AKUN ADMIN UNTUK SETIAP UPA
+1. Authentication > Users > Add user.
+2. Buat dokumen users dengan Document ID = UID akun tersebut.
+3. Isi:
+   name (string): Admin UPA 001
+   role (string): upa
+   active (boolean): true
+   upaId (string): UPA001
+   upaName (string): UPA Madya Kota Medan
+4. Ulangi untuk UPA lainnya dengan upaId berbeda.
+   Setiap admin UPA hanya dapat membaca/menulis dokumen di upaId miliknya.
+
+E. PASANG AGAR BISA DIAKSES DARI HP LAIN
+Cara mudah: Firebase Hosting.
+1. Install Node.js dan Firebase CLI di komputer.
+2. Ekstrak folder aplikasi.
+3. Buka terminal di folder aplikasi, jalankan:
+   npm install -g firebase-tools
+   firebase login
+   firebase init hosting
+4. Pilih proyek Firebase baru yang dibuat di bagian A.
+5. Public directory: . (titik); Configure as single-page app: No.
+6. Jika diminta menimpa index.html, pilih No.
+7. Jalankan:
+   firebase deploy
+8. Firebase akan memberikan alamat https://....web.app
+   Buka alamat itu dari HP mana pun, lalu login.
+
+CATATAN PENGGUNAAN
+- Pengguna tidak dapat mendaftar sendiri; Admin Pusat membuat akun.
+- Profile UPA adalah satu profil per UPA.
+- Tabel lain mendukung tambah, cari, ubah, hapus.
+- Ekspor Excel/PDF mengekspor modul yang sedang dibuka.
+- Untuk mengubah nama/menambah UPA pada daftar Admin Pusat, ubah array upas
+  di dokumen users milik Admin Pusat.
+- Jangan mengubah rules menjadi allow read, write: if true.
+- Lakukan pengujian menggunakan dua akun UPA berbeda sebelum memasukkan data penting.
+
+BATASAN VERSI AWAL
+Form mengikuti judul kolom yang terbaca dari file Excel. Tata letak cetak Excel
+dan PDF dibuat sebagai tabel data sederhana; belum meniru persis desain/format
+cetak lembar Excel asli.

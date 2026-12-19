@@ -1,17 +1,50 @@
+
 rules_version = '2';
+
 service cloud.firestore {
- match /databases/{database}/documents {
-  function signedIn(){ return request.auth != null; }
-  function userDoc(){ return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
-  function isPusat(){ return signedIn() && userDoc().role == 'pusat' && userDoc().active == true; }
-  function canAccess(upaId){ return isPusat() || (signedIn() && userDoc().active == true && userDoc().upaId == upaId); }
-  match /users/{uid} {
-   allow read: if signedIn() && (request.auth.uid == uid || isPusat());
-   // Pembuatan/perubahan profil pengguna dilakukan Admin Pusat melalui Firebase Console.
-   allow write: if false;
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data;
+    }
+
+    function isPusat() {
+      return signedIn()
+        && userDoc().role == 'pusat'
+        && userDoc().active == true;
+    }
+
+    function isMemberOf(upaId) {
+      return signedIn()
+        && userDoc().role == 'upa'
+        && userDoc().active == true
+        && userDoc().upaId == upaId;
+    }
+
+    function canAccess(upaId) {
+      return isPusat() || isMemberOf(upaId);
+    }
+
+    // Profil akun pengguna
+    match /users/{uid} {
+      allow read: if signedIn()
+        && (request.auth.uid == uid || isPusat());
+
+      // Pengelolaan akun dilakukan Admin Pusat
+      // melalui Firebase Console.
+      allow write: if false;
+    }
+
+    // Semua data masing-masing UPA
+    match /upas/{upaId}/{document=**} {
+      allow read, create, update, delete:
+        if canAccess(upaId);
+    }
   }
-  match /upas/{upaId}/{document=**} {
-   allow read, create, update, delete: if canAccess(upaId);
-  }
- }
 }

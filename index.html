@@ -1,39 +1,204 @@
+
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#14532d"><title>Profil UPA Online</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>Profil UPA Online</title>
+
 <link rel="stylesheet" href="style.css">
+
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
 </head>
+
 <body>
+
+<!-- HALAMAN LOGIN -->
 <div id="loginScreen" class="login-wrap">
- <div class="login-card"><div class="logo">UPA</div><h1>Profil UPA Online</h1><p>Masuk untuk mengelola data UPA.</p>
- <label>Email<input id="email" type="email" autocomplete="username" placeholder="nama@email.com"></label>
- <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="Password"></label>
- <button id="loginBtn" class="primary full">Masuk</button><div id="loginError" class="error"></div>
- </div>
+  <div class="login-card">
+    <div class="logo">UPA</div>
+
+    <h1>Profil UPA Online</h1>
+    <p>Masuk untuk mengelola data UPA.</p>
+
+    <label>
+      User ID
+      <input
+        id="email"
+        type="text"
+        autocomplete="username"
+        placeholder="Contoh: MUHAJIR001">
+    </label>
+
+    <label>
+      Password
+      <input
+        id="password"
+        type="password"
+        autocomplete="current-password"
+        placeholder="Masukkan password">
+    </label>
+
+    <button id="loginBtn" class="primary full">
+      Masuk
+    </button>
+
+    <div id="loginError" class="error"></div>
+  </div>
 </div>
+
+<!-- HALAMAN GANTI PASSWORD -->
+<div id="passwordChangeScreen" class="login-wrap hidden">
+  <div class="login-card">
+    <div class="logo">UPA</div>
+
+    <h1>Ganti Password</h1>
+
+    <p id="passwordChangeMessage">
+      Silakan ganti password awal Anda.
+    </p>
+
+    <label>
+      Password saat ini
+      <input
+        id="currentPassword"
+        type="password"
+        autocomplete="current-password">
+    </label>
+
+    <label>
+      Password baru
+      <input
+        id="newPassword"
+        type="password"
+        autocomplete="new-password"
+        placeholder="Minimal 6 karakter">
+    </label>
+
+    <label>
+      Ulangi password baru
+      <input
+        id="confirmPassword"
+        type="password"
+        autocomplete="new-password">
+    </label>
+
+    <button id="savePasswordChange" class="primary full">
+      Simpan Password Baru
+    </button>
+
+    <div id="passwordChangeError" class="error"></div>
+  </div>
+</div>
+
+<!-- APLIKASI UTAMA -->
 <div id="app" class="hidden">
- <header><div><b>Profil UPA Online</b><small id="whoami"></small></div><button id="logoutBtn" class="light">Keluar</button></header>
- <div class="shell">
-  <aside id="sidebar">
-   <div class="upabox"><label>UPA aktif</label><select id="upaSelect"></select></div>
-   <nav id="nav"></nav>
-   <div class="side-note">Data tersimpan online dan dipisahkan berdasarkan UPA.</div>
-  </aside>
-  <main>
-   <div class="page-head"><div><h1 id="pageTitle">Dashboard</h1><p id="pageDesc">Ringkasan data UPA</p></div><div class="actions"><button id="excelBtn" class="light">Ekspor Excel</button><button id="pdfBtn" class="light">Ekspor PDF</button></div></div>
-   <section id="content"></section>
-  </main>
- </div>
+
+  <header>
+    <div>
+      <b>Profil UPA Online</b>
+      <small id="whoami"></small>
+    </div>
+
+    <div style="display:flex;gap:7px">
+      <button id="changePasswordBtn" class="light">
+        Ganti Password
+      </button>
+
+      <button id="logoutBtn" class="light">
+        Keluar
+      </button>
+    </div>
+  </header>
+
+  <div class="shell">
+
+    <aside id="sidebar">
+
+      <div class="upabox">
+        <label>UPA aktif</label>
+        <select id="upaSelect"></select>
+      </div>
+
+      <nav id="nav"></nav>
+
+      <div class="side-note">
+        Data tersimpan online dan dipisahkan berdasarkan UPA.
+      </div>
+
+    </aside>
+
+    <main>
+
+      <div class="page-head">
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageDesc">Ringkasan data UPA</p>
+        </div>
+
+        <div class="actions">
+          <button id="excelBtn" class="light">
+            Ekspor Excel
+          </button>
+
+          <button id="pdfBtn" class="light">
+            Ekspor PDF
+          </button>
+        </div>
+      </div>
+
+      <section id="content"></section>
+
+    </main>
+
+  </div>
 </div>
-<div id="modal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h2 id="modalTitle">Tambah Data</h2><button id="closeModal" class="iconbtn">✕</button></div><form id="dataForm"><div id="formFields" class="form-grid"></div><div class="modal-actions"><button type="button" id="cancelBtn" class="light">Batal</button><button class="primary" type="submit">Simpan</button></div></form></div></div>
+
+<!-- MODAL FORM DATA -->
+<div id="modal" class="modal hidden">
+
+  <div class="modal-card">
+
+    <div class="modal-head">
+      <h2 id="modalTitle">Tambah Data</h2>
+
+      <button id="closeModal" class="iconbtn">
+        ✕
+      </button>
+    </div>
+
+    <form id="dataForm">
+
+      <div id="formFields" class="form-grid"></div>
+
+      <div class="modal-actions">
+
+        <button type="button" id="cancelBtn" class="light">
+          Batal
+        </button>
+
+        <button class="primary" type="submit">
+          Simpan
+        </button>
+
+      </div>
+
+    </form>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
-<script src="firebase-config.js"></script><script src="app.js"></script>
-</body></html>
+
+<!-- KONFIGURASI FIREBASE DAN APLIKASI -->
+<script src="firebase-config.js?v=3"></script>
+<script src="app.js?v=3"></script>
+
+</body>
+</html>
